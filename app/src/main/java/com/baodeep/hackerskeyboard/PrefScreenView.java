@@ -42,6 +42,7 @@ public class PrefScreenView extends FragmentActivity {
     public static class ViewPreferenceFragment extends SeekBarPreferenceFragmentCompat
             implements SharedPreferences.OnSharedPreferenceChangeListener {
         private SharedPreferences mPreferences;
+        private boolean mPreferenceListenerActive;
         private ListPreference mRenderModePreference;
 
         @Override
@@ -54,11 +55,13 @@ public class PrefScreenView extends FragmentActivity {
         @Override
         public void onStart() {
             super.onStart();
+            mPreferenceListenerActive = true;
             mPreferences.registerOnSharedPreferenceChangeListener(this);
         }
 
         @Override
         public void onStop() {
+            mPreferenceListenerActive = false;
             mPreferences.unregisterOnSharedPreferenceChangeListener(this);
             super.onStop();
         }
@@ -74,6 +77,8 @@ public class PrefScreenView extends FragmentActivity {
 
         @Override
         public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
+            // Unregister cannot revoke a listener snapshot already queued on main.
+            if (!mPreferenceListenerActive) return;
             (new BackupManager(requireContext())).dataChanged();
         }
     }
