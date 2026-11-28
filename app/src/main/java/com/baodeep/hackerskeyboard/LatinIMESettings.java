@@ -195,6 +195,8 @@ public class LatinIMESettings extends FragmentActivity
         private Preference mInputConnectionInfo;
         private Preference mLabelVersion;
         private SharedPreferences mPreferences;
+        private BackupManager mBackupManager;
+        private boolean mPreferenceListenerActive;
         private boolean mVoiceOn;
         private String mVoiceModeOff;
         private CheckBoxPreference mNotificationPreference;
@@ -205,6 +207,7 @@ public class LatinIMESettings extends FragmentActivity
 
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+            mBackupManager = createBackupManager();
             setPreferencesFromResource(R.xml.prefs, rootKey);
             mQuickFixes = findPreference(QUICK_FIXES_KEY);
             mVoicePreference = findPreference(VOICE_SETTINGS_KEY);
@@ -266,14 +269,20 @@ public class LatinIMESettings extends FragmentActivity
                     .equals(mVoiceModeOff);
         }
 
+        BackupManager createBackupManager() {
+            return new BackupManager(requireContext().getApplicationContext());
+        }
+
         @Override
         public void onStart() {
             super.onStart();
+            mPreferenceListenerActive = true;
             mPreferences.registerOnSharedPreferenceChangeListener(this);
         }
 
         @Override
         public void onStop() {
+            mPreferenceListenerActive = false;
             mPreferences.unregisterOnSharedPreferenceChangeListener(this);
             super.onStop();
         }
@@ -312,7 +321,10 @@ public class LatinIMESettings extends FragmentActivity
 
         @Override
         public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
-            (new BackupManager(requireContext())).dataChanged();
+            // Persisted writes still need backup when delivery outlives the UI.
+            mBackupManager.dataChanged();
+            // Unregister cannot revoke a listener snapshot already queued on main.
+            if (!mPreferenceListenerActive) return;
             // If turning on voice input, show dialog
             if (key.equals(VOICE_SETTINGS_KEY) && !mVoiceOn) {
                 if (!prefs.getString(VOICE_SETTINGS_KEY, mVoiceModeOff)

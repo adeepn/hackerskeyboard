@@ -174,7 +174,7 @@ def main() -> int:
         ".commitNow()",
         "registerOnSharedPreferenceChangeListener(this)",
         "unregisterOnSharedPreferenceChangeListener(this)",
-        "new BackupManager(requireContext())",
+        "new BackupManager(requireContext().getApplicationContext())",
     ):
         if token not in actions_activity:
             errors.append(f"PrefScreenActions.java: missing migration guard {token}")
@@ -210,7 +210,7 @@ def main() -> int:
         ".commitNow()",
         "registerOnSharedPreferenceChangeListener(this)",
         "unregisterOnSharedPreferenceChangeListener(this)",
-        "new BackupManager(requireContext())",
+        "new BackupManager(requireContext().getApplicationContext())",
     ):
         if token not in feedback_activity:
             errors.append(f"PrefScreenFeedback.java: missing migration guard {token}")
@@ -255,7 +255,7 @@ def main() -> int:
         ".commitNow()",
         "registerOnSharedPreferenceChangeListener(this)",
         "unregisterOnSharedPreferenceChangeListener(this)",
-        "new BackupManager(requireContext())",
+        "new BackupManager(requireContext().getApplicationContext())",
         "LatinKeyboardBaseView.sSetRenderMode == null",
         "R.string.render_mode_unavailable",
     ):
@@ -303,7 +303,7 @@ def main() -> int:
         "setPreferencesFromResource(R.xml.prefs, rootKey)",
         "registerOnSharedPreferenceChangeListener(this)",
         "unregisterOnSharedPreferenceChangeListener(this)",
-        "new BackupManager(requireContext())",
+        "new BackupManager(requireContext().getApplicationContext())",
         "new Preference.SummaryProvider<EditTextPreference>()",
     ):
         if token not in main_activity:

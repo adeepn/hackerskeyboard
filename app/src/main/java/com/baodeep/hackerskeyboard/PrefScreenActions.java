@@ -42,11 +42,17 @@ public class PrefScreenActions extends FragmentActivity {
     public static class ActionsPreferenceFragment extends PreferenceFragmentCompat
             implements SharedPreferences.OnSharedPreferenceChangeListener {
         private SharedPreferences mPreferences;
+        private BackupManager mBackupManager;
 
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+            mBackupManager = createBackupManager();
             setPreferencesFromResource(R.xml.prefs_actions, rootKey);
             mPreferences = getPreferenceManager().getSharedPreferences();
+        }
+
+        BackupManager createBackupManager() {
+            return new BackupManager(requireContext().getApplicationContext());
         }
 
         @Override
@@ -63,7 +69,8 @@ public class PrefScreenActions extends FragmentActivity {
 
         @Override
         public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
-            (new BackupManager(requireContext())).dataChanged();
+            // The application-scoped manager is safe even after fragment detachment.
+            mBackupManager.dataChanged();
         }
     }
 }
