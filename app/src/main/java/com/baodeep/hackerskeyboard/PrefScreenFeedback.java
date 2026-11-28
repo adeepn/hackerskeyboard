@@ -41,6 +41,7 @@ public class PrefScreenFeedback extends FragmentActivity {
     public static class FeedbackPreferenceFragment extends SeekBarPreferenceFragmentCompat
             implements SharedPreferences.OnSharedPreferenceChangeListener {
         private SharedPreferences mPreferences;
+        private boolean mPreferenceListenerActive;
 
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -51,17 +52,21 @@ public class PrefScreenFeedback extends FragmentActivity {
         @Override
         public void onStart() {
             super.onStart();
+            mPreferenceListenerActive = true;
             mPreferences.registerOnSharedPreferenceChangeListener(this);
         }
 
         @Override
         public void onStop() {
+            mPreferenceListenerActive = false;
             mPreferences.unregisterOnSharedPreferenceChangeListener(this);
             super.onStop();
         }
 
         @Override
         public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
+            // Unregister cannot revoke a listener snapshot already queued on main.
+            if (!mPreferenceListenerActive) return;
             (new BackupManager(requireContext())).dataChanged();
         }
     }

@@ -271,3 +271,24 @@ session smoke with live key bounds and bottom navigation inset handling. It
 checks repeated, changed and removed insets without shrinking key rows or
 applying the editor IME/status-bar inset. Owner-device landscape, gesture
 navigation and popup checks remain manual; see target-36-bootstrap.md.
+
+## Очередь callback настроек и lifecycle
+
+`SettingsListenerLifecycleTest` воспроизводит snapshot listener в настоящем
+`SharedPreferences`: фоновый `commit()` завершается при занятом main thread,
+после чего fragment останавливается или удаляется до доставки callback.
+Главный экран дополнительно проверяет остановленный, но ещё attached fragment
+и восстановление обновлений summary после `onStart`. Матрица удаления включает
+экраны Actions, Feedback и View. Тест выполняется в disposable install, вносит
+и удаляет только отдельный synthetic boolean; пользовательский ввод не используется.
+
+Проверка 28 ноября 2026 на disposable API 36 x86_64: исходный код воспроизвёл
+crash `requireContext()` у Actions и изменение summary остановленного главного
+экрана; guard активной регистрации дал `OK (2 tests)`. Это не подмена обязательной
+API 24/37 CI-матрицы. Канонический upstream поиск issues/PR по
+`SharedPreferences fragment` и `settings crash` совпадений не дал; код не переносился.
+
+Ручной regression case: открыть каждый из четырёх экранов, изменить настройку,
+сразу выйти/открыть другой экран, вернуться и повторить после rotation. Не должно
+быть crash или UI-обновления остановленного fragment; изменения после возврата
+должны отражаться в summary. Ключи preferences и backup transport не изменяются.

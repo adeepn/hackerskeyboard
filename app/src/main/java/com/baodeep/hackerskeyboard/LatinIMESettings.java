@@ -195,6 +195,7 @@ public class LatinIMESettings extends FragmentActivity
         private Preference mInputConnectionInfo;
         private Preference mLabelVersion;
         private SharedPreferences mPreferences;
+        private boolean mPreferenceListenerActive;
         private boolean mVoiceOn;
         private String mVoiceModeOff;
         private CheckBoxPreference mNotificationPreference;
@@ -269,11 +270,13 @@ public class LatinIMESettings extends FragmentActivity
         @Override
         public void onStart() {
             super.onStart();
+            mPreferenceListenerActive = true;
             mPreferences.registerOnSharedPreferenceChangeListener(this);
         }
 
         @Override
         public void onStop() {
+            mPreferenceListenerActive = false;
             mPreferences.unregisterOnSharedPreferenceChangeListener(this);
             super.onStop();
         }
@@ -312,6 +315,8 @@ public class LatinIMESettings extends FragmentActivity
 
         @Override
         public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
+            // Unregister cannot revoke a listener snapshot already queued on main.
+            if (!mPreferenceListenerActive) return;
             (new BackupManager(requireContext())).dataChanged();
             // If turning on voice input, show dialog
             if (key.equals(VOICE_SETTINGS_KEY) && !mVoiceOn) {
