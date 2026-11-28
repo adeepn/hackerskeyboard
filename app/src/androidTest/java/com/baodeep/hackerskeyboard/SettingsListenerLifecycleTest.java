@@ -7,6 +7,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Instrumentation;
+import android.app.backup.BackupManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 
@@ -127,6 +129,121 @@ public class SettingsListenerLifecycleTest {
         } finally {
             assertTrue(prefs.edit().remove(KEY).commit());
             instrumentation.waitForIdleSync();
+        }
+    }
+
+    private static final class RecordingBackupManager extends BackupManager {
+        int notifications;
+        RecordingBackupManager(Context context) { super(context); }
+        @Override public void dataChanged() { notifications++; }
+    }
+
+    public static class RecordingMainFragment extends LatinIMESettings.MainPreferenceFragment {
+        RecordingBackupManager backup;
+        @Override BackupManager createBackupManager() {
+            backup = new RecordingBackupManager(requireContext().getApplicationContext());
+            return backup;
+        }
+    }
+
+    public static class RecordingActionsFragment extends PrefScreenActions.ActionsPreferenceFragment {
+        RecordingBackupManager backup;
+        @Override BackupManager createBackupManager() {
+            backup = new RecordingBackupManager(requireContext().getApplicationContext());
+            return backup;
+        }
+    }
+
+    public static class RecordingFeedbackFragment extends PrefScreenFeedback.FeedbackPreferenceFragment {
+        RecordingBackupManager backup;
+        @Override BackupManager createBackupManager() {
+            backup = new RecordingBackupManager(requireContext().getApplicationContext());
+            return backup;
+        }
+    }
+
+    public static class RecordingViewFragment extends PrefScreenView.ViewPreferenceFragment {
+        RecordingBackupManager backup;
+        @Override BackupManager createBackupManager() {
+            backup = new RecordingBackupManager(requireContext().getApplicationContext());
+            return backup;
+        }
+    }
+
+    @Test
+    public void queuedPersistedChangesStillRequestBackupWhileStoppedAndDetached() {
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(
+                instrumentation.getTargetContext());
+        assertFalse("Disposable fixture key must not exist", prefs.contains(KEY));
+        Fragment[] fragments = {new RecordingMainFragment(), new RecordingActionsFragment(),
+                new RecordingFeedbackFragment(), new RecordingViewFragment()};
+        Class<?>[] screens = {LatinIMESettings.class, PrefScreenActions.class,
+                PrefScreenFeedback.class, PrefScreenView.class};
+        for (int index = 0; index < fragments.length; index++) {
+            Fragment fragment = fragments[index];
+            FragmentActivity activity = (FragmentActivity) instrumentation.startActivitySync(
+                    new Intent(instrumentation.getTargetContext(), screens[index])
+                            .setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            instrumentation.waitForIdleSync();
+            RecordingBackupManager[] backup = new RecordingBackupManager[1];
+            Preference[] summary = new Preference[1];
+            try {
+                instrumentation.runOnMainSync(() -> {
+                    activity.getSupportFragmentManager().beginTransaction()
+                            .replace(android.R.id.content, fragment).commitNow();
+                    if (fragment instanceof RecordingMainFragment) {
+                        backup[0] = ((RecordingMainFragment) fragment).backup;
+                        summary[0] = ((RecordingMainFragment) fragment)
+                                .findPreference(LatinIMESettings.PREF_SETTINGS_KEY);
+                    } else if (fragment instanceof RecordingActionsFragment) {
+                        backup[0] = ((RecordingActionsFragment) fragment).backup;
+                    } else if (fragment instanceof RecordingFeedbackFragment) {
+                        backup[0] = ((RecordingFeedbackFragment) fragment).backup;
+                    } else {
+                        backup[0] = ((RecordingViewFragment) fragment).backup;
+                    }
+                    assertNotNull(backup[0]);
+                    queueChangeWhileMainIsBlocked(prefs, true);
+                });
+                instrumentation.waitForIdleSync();
+                instrumentation.runOnMainSync(() -> {
+                    assertEquals("Active edit requests backup", 1, backup[0].notifications);
+                    if (summary[0] != null) summary[0].setSummary(MARKER);
+                    queueChangeWhileMainIsBlocked(prefs, false);
+                    activity.getSupportFragmentManager().beginTransaction()
+                            .setMaxLifecycle(fragment, Lifecycle.State.CREATED).commitNow();
+                    assertTrue(fragment.isAdded());
+                });
+                instrumentation.waitForIdleSync();
+                instrumentation.runOnMainSync(() -> {
+                    assertEquals("Persisted edit delivered after stop still requests backup",
+                            2, backup[0].notifications);
+                    if (summary[0] != null) assertEquals(MARKER, summary[0].getSummary().toString());
+                    activity.getSupportFragmentManager().beginTransaction()
+                            .setMaxLifecycle(fragment, Lifecycle.State.RESUMED).commitNow();
+                    queueChangeWhileMainIsBlocked(prefs, true);
+                });
+                instrumentation.waitForIdleSync();
+                instrumentation.runOnMainSync(() -> {
+                    assertEquals("Restarted edit requests backup", 3, backup[0].notifications);
+                    if (summary[0] != null) summary[0].setSummary(MARKER);
+                    queueChangeWhileMainIsBlocked(prefs, false);
+                    activity.getSupportFragmentManager().beginTransaction().remove(fragment).commitNow();
+                    assertFalse(fragment.isAdded());
+                });
+                instrumentation.waitForIdleSync();
+                instrumentation.runOnMainSync(() -> {
+                    assertEquals("Persisted edit delivered after detach still requests backup",
+                            4, backup[0].notifications);
+                    if (summary[0] != null) assertEquals(MARKER, summary[0].getSummary().toString());
+                });
+            } finally {
+                instrumentation.runOnMainSync(activity::finish);
+                instrumentation.waitForIdleSync();
+                assertTrue(prefs.edit().remove(KEY).commit());
+                instrumentation.waitForIdleSync();
+            }
         }
     }
 

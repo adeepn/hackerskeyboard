@@ -292,3 +292,11 @@ API 24/37 CI-матрицы. Канонический upstream поиск issues
 сразу выйти/открыть другой экран, вернуться и повторить после rotation. Не должно
 быть crash или UI-обновления остановленного fragment; изменения после возврата
 должны отражаться в summary. Ключи preferences и backup transport не изменяются.
+
+Дополнительный regression backup: recording `BackupManager` через factory seam
+подсчитывает `dataChanged()` при active, stopped, restarted и detached callback
+каждого из четырёх экранов. На том же disposable API 36 до исправления guard
+терял второй запрос backup после stop (`expected 2, was 1`); application-scoped
+manager и отделение backup от UI guard дали `OK (3 tests)`. Маркер summary
+главного экрана остаётся неизменным после stop/detach, обновления после restart
+сохранены. Проверяется запрос backup, а не выполнение транспорта или restore.
