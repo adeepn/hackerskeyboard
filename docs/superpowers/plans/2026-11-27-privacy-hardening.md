@@ -28,11 +28,21 @@
 
 ## Tasks
 
-- [ ] Read current source/callers; identify website owning source without secrets or deployment.
-- [ ] Add reproducing tests for safe diagnostics; remove content from the actual service dump path.
-- [ ] Add editor-policy/write/voice regression tests; guard persistence and dispatch with lifecycle-safe state.
-- [ ] Add policy entry resources/UI and a regression case; preserve settings contract.
-- [ ] Prepare policy text and Android vitals documentation; stage website change through its owning process.
+- [x] Read current source/callers; identify website owning source without secrets or deployment.
+- [x] Add reproducing tests for safe diagnostics; remove content from the actual service dump path.
+- [x] Add editor-policy/write/voice regression tests; guard persistence and dispatch with lifecycle-safe state.
+- [x] Add policy entry resources/UI and a regression case; preserve settings contract.
+- [x] Prepare policy text and Android vitals documentation; stage website change through its owning process.
 - [ ] Run full local prek, relevant tests and full Android CI; read the complete diff.
 - [ ] Independent correctness and architecture reviews to convergence, green CI, then Copilot on final SHA.
-- [ ] Present concrete results and remaining deployment/backup/voice limits before owner merge/publication approval.
+- [x] Present concrete results and remaining deployment/backup/voice limits before owner merge/publication approval.
+
+## Release integration status — 2026-11-28
+
+The policy is published and verified at https://baodeep.com/hkkpolicy. The owner
+authorized merging the reviewed changes and building alpha07 / 2000007 for manual
+Google Play upload. PR103 retains the display-name/version change; PR105 supplies
+the scoped dependency freshness policy. Their reviewed commits are merged into
+this branch to test the final alpha07 tree. PR106 adds the queued settings-listener
+lifecycle regression fix exposed during CI. Final device CI and Copilot remain
+release gates; this checklist does not claim that alpha07 has been published.
