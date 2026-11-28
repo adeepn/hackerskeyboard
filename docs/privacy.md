@@ -66,3 +66,17 @@ callbacks are removed. Enabled voice IME switching remains. Without an enabled
 voice IME, the existing unavailable message is shown. A recognizer-based fallback
 requires a separate session-safe implementation in #93; no speech engine or
 network service is added here.
+
+### Narrow lint compatibility exceptions
+
+`EditorPrivacyPolicy.allowsLearning` intentionally reads the inlined API 26
+`IME_FLAG_NO_PERSONALIZED_LEARNING` integer mask on API 24/25 as well. This does
+not invoke an unavailable method or resolve an unavailable runtime field; it
+honors editor restrictions even on older devices. Its `InlinedApi` exception is
+method-scoped and covered by the policy unit matrix and API 24 device tests.
+
+The two new setup-policy strings have English defaults and Russian translations.
+Other locales intentionally fall back to English until reviewed translations
+are supplied, matching the existing voice/notification string policy. Only these
+two resources suppress `MissingTranslation`; translation checking elsewhere and
+the lint baseline remain unchanged.
