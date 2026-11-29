@@ -4,6 +4,13 @@ name: Signed v2 release
 
 on:
   workflow_call:
+    secrets:
+      V2_RELEASE_KEYSTORE_BASE64:
+        required: true
+      V2_RELEASE_KEY_ALIAS:
+        required: true
+      V2_RELEASE_STORE_PASSWORD:
+        required: true
   workflow_dispatch:
 
 permissions:

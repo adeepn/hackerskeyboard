@@ -256,3 +256,7 @@ jobs:
       actions: read
       id-token: write
     uses: ./.github/workflows/release.yml
+    secrets:
+      V2_RELEASE_KEYSTORE_BASE64: ${{ secrets.V2_RELEASE_KEYSTORE_BASE64 }}
+      V2_RELEASE_KEY_ALIAS: ${{ secrets.V2_RELEASE_KEY_ALIAS }}
+      V2_RELEASE_STORE_PASSWORD: ${{ secrets.V2_RELEASE_STORE_PASSWORD }}
