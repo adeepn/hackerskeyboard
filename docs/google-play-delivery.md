@@ -199,7 +199,8 @@ review Google проверьте состояние в Console и повтори
 
 В evidence `play-result.json` сохраняются SHA, номер CI run, artifact ID кандидата,
 versionCode, хеши и результат проверки состояния трека. Имя выпуска в Console
-содержит SHA. В API внутренний телефонный трек обозначается `qa`.
+содержит SHA. Для этого приложения publisher использует трек `internal`. Запрос
+к `edits.tracks.get` с именем `qa` вернул HTTP 404.
 Завершение #82 требует двух обновлений на телефоне тестера с фиксацией кодов.
 [Треки Google Play](https://developers.google.com/android-publisher/tracks),
 [транзакции Edits](https://developers.google.com/android-publisher/edits),

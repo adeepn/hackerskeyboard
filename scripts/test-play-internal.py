@@ -97,7 +97,9 @@ class DeliveryTests(unittest.TestCase):
         result = self.run_calls([{"id": "1"}, {}, {}, self.bundle, {}, {}, {},
                                  {"id": "2"}, self.release, {}])
         self.assertEqual(result["status"], "committed")
-        self.assertTrue(self.call.call_args_list[4].args[1].endswith("/tracks/qa"))
+        for index in (2, 4, 8):
+            self.assertTrue(self.call.call_args_list[index].args[1].endswith("/tracks/internal"))
+        self.assertEqual(self.call.call_args_list[4].args[2]["track"], "internal")
         self.assertTrue(self.call.call_args_list[6].args[1].endswith(
             ":commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW"))
 
