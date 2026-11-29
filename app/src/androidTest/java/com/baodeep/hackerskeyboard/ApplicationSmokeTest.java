@@ -13,6 +13,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.Instrumentation;
 import android.content.ComponentName;
 import android.content.DialogInterface;
@@ -37,6 +38,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
+import androidx.preference.ListPreferenceDialogFragmentCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
@@ -48,6 +50,7 @@ import androidx.test.runner.lifecycle.Stage;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
@@ -92,6 +95,42 @@ public class ApplicationSmokeTest {
                     waitForMainPreferenceFragment(instrumentation, settings);
             assertNotNull(fragment.getListView());
             assertEquals(View.VISIBLE, fragment.getListView().getVisibility());
+        } finally {
+            finishActivity(instrumentation, settings);
+        }
+    }
+
+    @Test
+    public void portraitModeOpensListOfConfiguredChoices() {
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        LatinIMESettings settings = launchActivity(instrumentation,
+                instrumentation.getTargetContext(), LatinIMESettings.class);
+        try {
+            LatinIMESettings.MainPreferenceFragment fragment =
+                    waitForMainPreferenceFragment(instrumentation, settings);
+            instrumentation.runOnMainSync(() -> {
+                ListPreference preference = fragment.findPreference("pref_keyboard_mode_portrait");
+                assertNotNull(preference);
+                preference.performClick();
+            });
+            instrumentation.waitForIdleSync();
+            instrumentation.runOnMainSync(() -> {
+                ListPreference preference = fragment.findPreference("pref_keyboard_mode_portrait");
+                for (Fragment candidate : fragment.getParentFragmentManager().getFragments()) {
+                    if (candidate instanceof ListPreferenceDialogFragmentCompat) {
+                        Dialog dialog = ((ListPreferenceDialogFragmentCompat) candidate)
+                                .requireDialog();
+                        assertTrue(dialog.isShowing());
+                        ArrayList<View> choices = new ArrayList<>();
+                        dialog.getWindow().getDecorView().findViewsWithText(choices,
+                                preference.getEntries()[0], View.FIND_VIEWS_WITH_TEXT);
+                        assertFalse("First configured choice is missing", choices.isEmpty());
+                        dialog.cancel();
+                        return;
+                    }
+                }
+                throw new AssertionError("Portrait mode list dialog did not open");
+            });
         } finally {
             finishActivity(instrumentation, settings);
         }

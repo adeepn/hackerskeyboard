@@ -159,8 +159,8 @@ Activity создаёт initial `PreferenceFragmentCompat` синхронно т
 `setTargetFragment` не используется. Шесть string-backed actions сохраняют
 прежние keys/defaults/entryValues, а summary предоставляет штатный
 `ListPreference.SimpleSummaryProvider`. Экран наследует platform
-`Theme.Material.NoActionBar` и добавляет только `PreferenceThemeOverlay`:
-варианты Material/DeviceDefault с системным ActionBar нельзя использовать,
+`Theme.Material.NoActionBar` с `PreferenceThemeOverlay`. Для диалогов AndroidX задан отдельный
+`alertDialogTheme` с ресурсами списка AppCompat. Варианты Material/DeviceDefault с системным ActionBar нельзя использовать,
 поскольку их decor Toolbar падает при inflate на нижней границе API 24.
 
 S2.03c сохраняет legacy custom widgets параллельно для ещё не перенесённых
