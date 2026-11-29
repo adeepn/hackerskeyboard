@@ -140,3 +140,67 @@ Production track автоматически не обновляется.
 Готовность #79 подтверждается двумя последовательными обновлениями через Play
 после однократного opt-in владельца. До этого не отмечаем доставку выполненной.
 [Internal testing и обновления](https://support.google.com/googleplay/android-developer/answer/9845334).
+
+### Подключение GitHub Actions к Internal testing (#82)
+
+Убедитесь, что в Play Console есть завершённый внутренний выпуск и телефон
+получает его через однократный opt-in. Запишите наибольший загруженный
+versionCode во всех треках и на устройствах тестеров. В Cloud Shell нужного
+проекта выполните команды ниже под учётной записью администратора IAM.
+Значение PROJECT берётся из выбранного в Cloud Shell проекта.
+
+```bash
+set -eu
+PROJECT=$(gcloud config get-value project)
+NUMBER=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
+SA="hkk-internal@${PROJECT}.iam.gserviceaccount.com"
+POOL=hkk-github
+PROVIDER=github-v2
+gcloud services enable androidpublisher.googleapis.com iam.googleapis.com \
+  iamcredentials.googleapis.com sts.googleapis.com --project="$PROJECT"
+gcloud iam service-accounts create hkk-internal --project="$PROJECT"
+gcloud iam workload-identity-pools create "$POOL" --location=global \
+  --project="$PROJECT" --display-name="Keyboard internal testing"
+gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" \
+  --project="$PROJECT" --location=global --workload-identity-pool="$POOL" \
+  --display-name="GitHub v2 internal releases" \
+  --issuer-uri=https://token.actions.githubusercontent.com \
+  --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id" \
+  --attribute-condition="assertion.repository_owner_id=='64684523' && assertion.repository_id=='985195897' && assertion.ref=='refs/heads/v2' && assertion.event_name=='push' && assertion.environment=='play-internal' && assertion.workflow_ref=='adeepn/hackerskeyboard/.github/workflows/quality.yml@refs/heads/v2' && assertion.job_workflow_ref=='adeepn/hackerskeyboard/.github/workflows/release.yml@refs/heads/v2'"
+gcloud iam service-accounts add-iam-policy-binding "$SA" --project="$PROJECT" \
+  --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository_id/985195897"
+echo "PLAY_WIF_PROVIDER=projects/$NUMBER/locations/global/workloadIdentityPools/$POOL/providers/$PROVIDER"
+echo "PLAY_SERVICE_ACCOUNT=$SA"
+```
+
+Если пул или аккаунт уже существуют, проверьте их привязки перед повторным
+использованием. В Play Console → Users and permissions пригласите email сервисного
+аккаунта. Выберите только `com.baodeep.hackerskeyboard` и права приложения
+**View app information (read-only)** и **Release apps to testing tracks**.
+Настройку тестеров выполняет владелец. [Права Play Console](https://support.google.com/googleplay/android-developer/answer/9844686).
+
+В GitHub Environment `play-internal` разрешите deployment из `v2` и запишите
+две напечатанные переменные. В переменную **репозитория** `PLAY_VERSION_BASE`
+однократно запишите максимум из 2000007, установленного и загруженных кодов.
+К этой базе прибавляется расстояние от коммита слияния #108 по первой родительской
+линии `v2`. Не меняйте базу между попытками. Ручная сборка по-прежнему использует
+номер из gradle.properties. Для следующего ручного выпуска сверьте его номер
+со всеми уже выделенными автоматическими номерами.
+
+Включите repository variable `PLAY_INTERNAL_ENABLED=true` после настройки.
+Следующий push в `v2` запускает публикацию после всех пяти групп CI и четырёх
+анализов CodeQL. При ошибке API повторите failed jobs исходного push-run:
+publisher читает подписанный artifact по ID, сверяет SHA-256, состояние трека
+и актуальность ветки. Полный перезапуск сохраняет отдельный signed artifact.
+Если Play уже подтвердил тот же SHA и код, workflow сохраняет хеш фактически
+опубликованного bundle. При конкурирующем изменении Console или незавершённом
+review Google проверьте состояние в Console и повторите failed jobs.
+
+В evidence `play-result.json` сохраняются SHA, номер CI run, artifact ID кандидата,
+versionCode, хеши и результат проверки состояния трека. Имя выпуска в Console
+содержит SHA. В API внутренний телефонный трек обозначается `qa`.
+Завершение #82 требует двух обновлений на телефоне тестера с фиксацией кодов.
+[Треки Google Play](https://developers.google.com/android-publisher/tracks),
+[транзакции Edits](https://developers.google.com/android-publisher/edits),
+[OIDC для CI](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines).
