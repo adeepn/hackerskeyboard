@@ -18,7 +18,7 @@
 `versionCode 2000004` и `versionName 2.0.0-alpha04`. Он предназначен для
 первой загрузки AAB в Play Console и обновления поверх owner-signed alpha03.
 Это описание кандидата не считается фактом выпуска:
-release evidence появляется только после зелёного `Signed v2 release` на
+release evidence появляется только после зелёного `Quality gates` (`sign_release=true`) на
 точном merge commit ветки `v2`.
 
 Старый Hacker's Keyboard `org.pocketworkstation.pckeyboard` остаётся отдельным
@@ -100,7 +100,7 @@ Play вынесена вперёд отдельными S2.22a–c (#80–#82), 
 
 1. Merge release change в `v2` только после зелёного CI, Codex review и approval
    владельца.
-2. В GitHub Actions открыть `Signed v2 release`, выбрать `Run workflow`, branch
+2. В GitHub Actions открыть `Quality gates` (`sign_release=true`), выбрать `Run workflow`, branch
    `v2`.
 3. Убедиться, что оба jobs зелёные. Скачать artifact
    `hackers-keyboard-v2-<version>-<commit>`.

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def signing_script():
-    workflow = (ROOT / ".github/workflows/release.yml").read_text()
+    workflow = (ROOT / ".github/workflows/quality.yml").read_text()
     step = workflow.split("      - name: Sign AAB and verify upload certificate\n", 1)[1]
     step = step.split("\n      - name:", 1)[0]
     return textwrap.dedent(step.split("        run: |\n", 1)[1])

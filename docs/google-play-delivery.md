@@ -111,7 +111,7 @@ JAR через `--bundletool`; SHA-256 проверяется и для него
 
 AAB подписывается `jarsigner`, а не `apksigner`. Подпись остаётся отдельной
 стадией после сборки: signing/API credentials не попадают в Gradle или PR jobs.
-S2.22b расширяет `Signed v2 release`: один запуск из `v2` создаёт APK и AAB
+S2.22b расширяет `Quality gates` (`sign_release=true`): один запуск из `v2` создаёт APK и AAB
 с одинаковой версией; первый кандидат — alpha04 / `2000004`. Артефакт
 `hackers-keyboard-v2-<version>-<commit>` содержит оба файла и evidence подписи.
 Bundle проходит проверку до подписи, strict signature verification и сравнение

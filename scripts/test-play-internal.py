@@ -20,17 +20,18 @@ CODE = 2000008
 
 
 class SigningWorkflowTests(unittest.TestCase):
-    def test_signing_secrets_cross_the_reusable_workflow_boundary(self):
+    def test_sign_in_release_environment_before_calling_publisher(self):
         workflows = Path(__file__).resolve().parents[1] / ".github/workflows"
-        caller = yaml.load((workflows / "quality.yml").read_text(), Loader=yaml.BaseLoader)
+        quality = yaml.load((workflows / "quality.yml").read_text(), Loader=yaml.BaseLoader)
         release = yaml.load((workflows / "release.yml").read_text(), Loader=yaml.BaseLoader)
-        keys = ("V2_RELEASE_KEYSTORE_BASE64", "V2_RELEASE_KEY_ALIAS", "V2_RELEASE_STORE_PASSWORD")
-        job = caller["jobs"]["internal-release"]
-        self.assertEqual(job["uses"], "./.github/workflows/release.yml")
-        self.assertEqual(job["secrets"], {k: "${{ secrets." + k + " }}" for k in keys})
-        self.assertEqual(release["on"]["workflow_call"]["secrets"],
-                         {k: {"required": "true"} for k in keys})
-        self.assertEqual(release["jobs"]["sign-release"]["environment"], "release")
+        jobs = quality["jobs"]
+        self.assertEqual(jobs["sign-release"]["environment"], "release")
+        self.assertEqual(jobs["sign-release"]["needs"], "build-release")
+        self.assertEqual(jobs["internal-release"]["needs"], "sign-release")
+        self.assertEqual(jobs["internal-release"]["with"],
+                         {"artifact": "${{ needs.sign-release.outputs.artifact }}"})
+        self.assertEqual(set(release["on"]["workflow_call"]), {"inputs"})
+        self.assertEqual(release["jobs"]["publish-internal"]["environment"], "play-internal")
 
 
 class CodeQLGateTests(unittest.TestCase):
