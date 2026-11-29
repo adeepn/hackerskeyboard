@@ -8,13 +8,50 @@ import hashlib
 import unittest
 from unittest.mock import Mock, patch
 
-from play_gate import REPO, authorized, version
+from play_gate import REPO, authorized, security_green, version
 from play_internal import deliver, lifecycle, wait_for_visibility, main
 
 DATA = b"verified bundle"
 DIGEST = hashlib.sha256(DATA).hexdigest()
 SHA = "a" * 40
 CODE = 2000008
+
+
+class CodeQLGateTests(unittest.TestCase):
+    def setUp(self):
+        self.run = {"id": 30, "path": "dynamic/github-code-scanning/codeql", "head_sha": SHA,
+                    "head_repository": {"full_name": REPO}, "status": "completed",
+                    "conclusion": "success", "run_attempt": 2}
+        self.jobs = [{"name": f"Analyze ({language})", "conclusion": "success"}
+                     for language in ("actions", "java-kotlin", "c-cpp", "python")]
+
+    def test_absent_and_unrelated_runs(self):
+        for runs in ([], [dict(self.run, head_sha="other")], [dict(self.run, path="unrelated")],
+                     [dict(self.run, head_repository={"full_name": "other/repo"})]):
+            with self.subTest(runs=runs), patch("play_gate.api", return_value={"workflow_runs": runs}) as api:
+                self.assertFalse(security_green(SHA))
+                api.assert_called_once_with(f"actions/runs?head_sha={SHA}&branch=v2&event=dynamic&per_page=100")
+
+    def test_newer_run_takes_precedence(self):
+        pending = dict(self.run, id=31, status="in_progress")
+        with patch("play_gate.api", return_value={"workflow_runs": [pending, self.run]}):
+            self.assertFalse(security_green(SHA))
+        failed = dict(self.run, id=32, conclusion="failure")
+        with patch("play_gate.api", return_value={"workflow_runs": [failed, self.run]}):
+            with self.assertRaisesRegex(ValueError, "CodeQL did not pass"):
+                security_green(SHA)
+
+    def test_missing_or_failed_language(self):
+        for jobs in (self.jobs[:-1], self.jobs[:-1] + [dict(self.jobs[-1], conclusion="failure")]):
+            with self.subTest(jobs=jobs), patch("play_gate.api", side_effect=[
+                    {"workflow_runs": [self.run]}, {"jobs": jobs}]):
+                with self.assertRaisesRegex(ValueError, "Missing successful CodeQL"):
+                    security_green(SHA)
+
+    def test_success_requires_current_attempt(self):
+        with patch("play_gate.api", side_effect=[{"workflow_runs": [self.run]}, {"jobs": self.jobs}]) as api:
+            self.assertTrue(security_green(SHA))
+            self.assertEqual(api.call_args.args, ("actions/runs/30/attempts/2/jobs?per_page=100",))
 
 
 class DeliveryTests(unittest.TestCase):
