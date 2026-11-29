@@ -38,10 +38,10 @@
   16 KB gates и минимальные runtime fixes перед Internal testing.
 - [Настройка окружения](developer-setup.md) — JDK 21, `JAVA_HOME` и локальные
   проверки.
-- [Исследование форков](fork-research.md) — сравнение трёх форков и перечень
-  изменений, которые стоит портировать или отвергнуть.
-- [Исследование upstream](upstream-research.md) — анализ issues и pull requests
-  основного `klausw/hackerskeyboard`.
+- [Архив сравнения сторонних репозиториев](fork-research.md) — исторические
+  findings и provenance; не обязательный этап разработки.
+- [Архив сторонних issues и PR](upstream-research.md) — исторический срез,
+  не действующий backlog и не обязательный поиск перед задачами или релизами.
 - [Процесс разработки](development-process.md) — GitHub issues, PR, `prek`, CI,
   обязательные ревью и правила merge.
 - [Лицензирование](licensing.md) — Apache-2.0, сохранение исходных copyright и

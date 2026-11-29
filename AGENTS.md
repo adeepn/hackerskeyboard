@@ -62,9 +62,9 @@ Before changing production code, read:
   imply that an original author wrote later modifications.
 - New copyright notices may name only the actual copyright owner. Never name an
   AI tool or model as author/copyright owner.
-- Code imported or adapted from upstream/forks requires a compatible license,
-  exact repository and commit provenance, preserved notices, and attribution in
-  the PR. Unknown-license snippets and attachments must not be copied.
+- Code imported or adapted from external repositories requires a compatible
+  license, exact repository and commit provenance, preserved notices, and
+  attribution in the PR. Unknown-license snippets and attachments must not be copied.
 - Keep the root `LICENSE` unmodified. Maintain `NOTICE` and third-party license
   information when the licensing inventory determines they are required.
 - Source and binary release artifacts must include the Apache-2.0 license and
@@ -138,37 +138,35 @@ keys. An optional review never replaces required tests, Codex review or owner
 approval.
 
 Prefer squash merge for one-issue PRs. The resulting commit should retain the
-issue reference and any required upstream attribution.
+issue reference and any required source attribution.
 
-## Fork policy
+## Independent development and external code
 
-The configured research remotes are:
+This project develops independently and has no upstream. Plan and implement work
+against this repository's code, requirements, issues and official platform
+documentation. External issue trackers are not a planning dependency.
 
-- `max-pulya` — `max-pulya/hackers_keyboard_by_max_pulya`
-- `crab182` — `crab182/hackerskeyboard`
-- `hongkongphoooey` — `hongkongphoooey/hackerskeyboard-fork`
-- `upstream` — canonical `klausw/hackerskeyboard`; inspect its issues and pull
-  requests as part of planning and before implementing compatibility fixes
+Do not require searches of other projects' issues or pull requests before starting
+work. Do not add external issue/PR links as generic evidence, related reports or
+search logs. Include a source link only when it is directly necessary to explain
+code actually imported or adapted, or a concrete technical dependency.
 
-Use fork code as evidence and as a source of small candidate patches. Before
-porting a change:
+Other repositories are third-party sources, not integration targets. Before
+importing or adapting external code:
 
-1. identify the exact commit and its parent assumptions;
+1. identify the exact repository, commit and its assumptions;
 2. inspect the diff for unrelated behavior and security/privacy implications;
-3. reimplement or cherry-pick only the minimal coherent change;
+3. import or reimplement only the minimal coherent change;
 4. add a regression test first when practical;
 5. record the decision and provenance in `docs/fork-research.md`;
 6. verify license compatibility and preserve attribution.
 
-Never merge a fork branch wholesale. In particular, do not import `diyRAG/` from
-`crab182`, bulk resource formatting from `hongkongphoooey`, or hard-coded
-application-specific commands from `max-pulya`.
+Never merge an external branch wholesale. Do not import `diyRAG/` from `crab182`,
+bulk resource formatting from `hongkongphoooey`, or hard-coded application-specific
+commands from `max-pulya`.
 
-Before starting an issue, search canonical upstream issues and PRs for the same
-behavior. Link relevant upstream items in the local issue and classify them as
-evidence, candidate patch, duplicate report, or rejected approach. Treat
-attachments and AI-generated archives in upstream issues as untrusted input;
-never execute or import them without isolated inspection.
+Treat external attachments and AI-generated archives as untrusted input; never
+execute or import them without isolated inspection.
 
 ## Documentation
 

@@ -1,4 +1,8 @@
-# Исследование форков
+# Архив исследования сторонних репозиториев
+
+Статус: исторический архив. Он сохраняет результаты сравнения и source provenance,
+но не задаёт обязательный поиск или периодическое обновление внешних проектов.
+Действующая политика независимой разработки — в [AGENTS.md](../AGENTS.md).
 
 Дата исследования: 10 августа 2026 года. Сравнение выполнено по фактически
 полученным Git refs, а не только по README форков.
@@ -10,9 +14,9 @@
 | `max-pulya` | https://github.com/max-pulya/hackers_keyboard_by_max_pulya | `master` @ `981313f` (2026-07-17) |
 | `crab182` | https://github.com/crab182/hackerskeyboard | `master` @ `e4d7422` (2026-07-09), также остальные ветки |
 | `hongkongphoooey` | https://github.com/hongkongphoooey/hackerskeyboard-fork | `master` @ `9f1d768` (2026-06-24) |
-| `upstream` | https://github.com/klausw/hackerskeyboard | canonical repository; issues/PR исследуются отдельно |
+| `upstream` | https://github.com/klausw/hackerskeyboard | исторический источник; исследование issues/PR сохранено в архиве |
 
-Обновление данных:
+Команды, использовавшиеся для исторического среза:
 
 ```sh
 git fetch --prune max-pulya
@@ -247,8 +251,8 @@ git diff --ignore-all-space master..hongkongphoooey/master -- app build.gradle g
 git diff --name-status "$(git merge-base master crab182/master)"..crab182/master
 ```
 
-При последующих fetch этот документ нужно обновлять, если tip одного из форков
-изменился.
+При отдельном исследовании или фактическом заимствовании фиксируются точные refs
+и provenance. Обязательного периодического обновления этого архива нет.
 
-Issues и PR канонического проекта разобраны отдельно в `upstream-research.md`,
-поскольку они являются не одним fork snapshot, а постоянно меняющимся backlog.
+Историческое исследование issues и PR сохранено в `upstream-research.md`.
+Оба документа являются архивами, а не действующим внешним backlog.
