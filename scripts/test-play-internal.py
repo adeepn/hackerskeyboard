@@ -8,6 +8,8 @@ import hashlib
 import unittest
 from unittest.mock import Mock, patch
 
+import yaml
+
 from play_gate import REPO, authorized, security_green, version
 from play_internal import deliver, lifecycle, wait_for_visibility, main
 
@@ -15,6 +17,21 @@ DATA = b"verified bundle"
 DIGEST = hashlib.sha256(DATA).hexdigest()
 SHA = "a" * 40
 CODE = 2000008
+
+
+class SigningWorkflowTests(unittest.TestCase):
+    def test_sign_in_release_environment_before_calling_publisher(self):
+        workflows = Path(__file__).resolve().parents[1] / ".github/workflows"
+        quality = yaml.load((workflows / "quality.yml").read_text(), Loader=yaml.BaseLoader)
+        release = yaml.load((workflows / "release.yml").read_text(), Loader=yaml.BaseLoader)
+        jobs = quality["jobs"]
+        self.assertEqual(jobs["sign-release"]["environment"], "release")
+        self.assertEqual(jobs["sign-release"]["needs"], "build-release")
+        self.assertEqual(jobs["internal-release"]["needs"], "sign-release")
+        self.assertEqual(jobs["internal-release"]["with"],
+                         {"artifact": "${{ needs.sign-release.outputs.artifact }}"})
+        self.assertEqual(set(release["on"]["workflow_call"]), {"inputs"})
+        self.assertEqual(release["jobs"]["publish-internal"]["environment"], "play-internal")
 
 
 class CodeQLGateTests(unittest.TestCase):

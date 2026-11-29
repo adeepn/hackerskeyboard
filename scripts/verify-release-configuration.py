@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD_GRADLE = ROOT / "app" / "build.gradle"
 GRADLE_PROPERTIES = ROOT / "gradle.properties"
 PROGUARD_RULES = ROOT / "app" / "proguard-rules.pro"
-RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
+RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "quality.yml"
 RESOURCE_KEEP = (
     ROOT
     / "app"
