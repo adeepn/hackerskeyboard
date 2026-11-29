@@ -1,16 +1,22 @@
-# Исследование canonical upstream issues и PR
+# Архив исследования сторонних issues и PR
 
 Источник: [klausw/hackerskeyboard](https://github.com/klausw/hackerskeyboard).
-Первичный срез выполнен 10 августа 2026 года через GitHub API. Это живой backlog:
-перед реализацией связанной задачи поиск нужно повторять.
+Первичный срез выполнен 10 августа 2026 года через GitHub API.
 
-Локальный remote:
+Статус: исторический архив, а не действующий backlog или обязательная инструкция.
+Рекомендации и планы ниже отражают решения на момент соответствующего среза.
+Проект развивается самостоятельно; повторять поиск во внешнем трекере перед
+задачами, milestones или релизами не требуется. Действующий процесс определяют
+[AGENTS.md](../AGENTS.md) и [процесс разработки](development-process.md).
+Исторические findings и точные source references сохранены для provenance.
+
+Remote на момент исследования:
 
 ```text
 upstream https://github.com/klausw/hackerskeyboard.git
 ```
 
-Обновление веток:
+Команда, использовавшаяся при исследовании:
 
 ```sh
 git fetch --prune upstream
@@ -246,17 +252,13 @@ IME и launcher, закрывает settings screens — и использует
 пять activities закрыты. Статический gate и instrumentation проверяют не только
 атрибуты, но также IME action, metadata, permission и settings activity.
 
-Перед каждым milestone planning и минимум перед alpha/beta/release:
+Прежняя процедура обязательного обновления внешнего трекера перед milestones
+и релизами отменена. Наши планы и regression cases определяются требованиями
+проекта, воспроизведением в нашем коде и официальной документацией платформы.
+Этот архив не требует новых fetch, поисков, ссылок в наши issues или общения
+с внешним проектом.
 
-1. обновить `upstream` remote;
-2. получить open PR, recent closed PR и issues, обновлённые после прошлого среза;
-3. сгруппировать дубликаты по behavior/API;
-4. связать их с нашими issues;
-5. проверить новые patches, device reports и regression comments;
-6. обновить этот документ и test matrix;
-7. не закрывать upstream issues от имени проекта без согласованной коммуникации.
-
-## Очередь ближайшего анализа
+## Историческая очередь анализа
 
 14 сентября 2026 перед S2.22a повторён поиск canonical issues по Google Play и
 PR по AAB. [#958](https://github.com/klausw/hackerskeyboard/issues/958) —
