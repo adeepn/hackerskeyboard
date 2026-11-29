@@ -113,7 +113,7 @@ AAB подписывается `jarsigner`, а не `apksigner`. Подпись 
 стадией после сборки: signing/API credentials не попадают в Gradle или PR jobs.
 S2.22b расширяет `Quality gates` (`sign_release=true`): один запуск из `v2` создаёт APK и AAB
 с одинаковой версией; первый кандидат — alpha04 / `2000004`. Артефакт
-`hackers-keyboard-v2-<version>-<commit>` содержит оба файла и evidence подписи.
+`hackers-keyboard-v2-<version>-<commit>-<run_attempt>` содержит оба файла и evidence подписи.
 Bundle проходит проверку до подписи, strict signature verification и сравнение
 payload после неё. Запуск workflow не публикует ничего в Play автоматически.
 Для первой загрузки нужно распаковать artifact ZIP и выбрать `.aab`, не APK и

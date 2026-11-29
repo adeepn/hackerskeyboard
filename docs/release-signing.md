@@ -102,8 +102,8 @@ Play вынесена вперёд отдельными S2.22a–c (#80–#82), 
    владельца.
 2. В GitHub Actions открыть `Quality gates` (`sign_release=true`), выбрать `Run workflow`, branch
    `v2`.
-3. Убедиться, что оба jobs зелёные. Скачать artifact
-   `hackers-keyboard-v2-<version>-<commit>`.
+3. Убедиться, что сборка и подпись завершились успешно. Скачать artifact
+   `hackers-keyboard-v2-<version>-<commit>-<run_attempt>`.
 4. Сверить оба evidence files с commit в `v2`; при внешней публикации
    опубликовать SHA-256 APK/AAB и сертификата рядом с файлами. APK предназначен
    для прямой установки, AAB — для Play Console, на телефон его не установить.
