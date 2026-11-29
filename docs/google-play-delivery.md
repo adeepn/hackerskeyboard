@@ -155,7 +155,7 @@ PROJECT=$(gcloud config get-value project)
 NUMBER=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
 SA="hkk-internal@${PROJECT}.iam.gserviceaccount.com"
 POOL=hkk-github
-PROVIDER=v2
+PROVIDER=github-v2
 gcloud services enable androidpublisher.googleapis.com iam.googleapis.com \
   iamcredentials.googleapis.com sts.googleapis.com --project="$PROJECT"
 gcloud iam service-accounts create hkk-internal --project="$PROJECT"
@@ -166,7 +166,7 @@ gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" \
   --display-name="GitHub v2 internal releases" \
   --issuer-uri=https://token.actions.githubusercontent.com \
   --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id" \
-  --attribute-condition="assertion.repository_owner_id=='64684523' && assertion.repository_id=='985195897' && assertion.ref=='refs/heads/v2' && assertion.event_name=='push' && assertion.sub=='repo:adeepn/hackerskeyboard:environment:play-internal' && assertion.workflow_ref=='adeepn/hackerskeyboard/.github/workflows/quality.yml@refs/heads/v2' && assertion.job_workflow_ref=='adeepn/hackerskeyboard/.github/workflows/release.yml@refs/heads/v2'"
+  --attribute-condition="assertion.repository_owner_id=='64684523' && assertion.repository_id=='985195897' && assertion.ref=='refs/heads/v2' && assertion.event_name=='push' && assertion.environment=='play-internal' && assertion.workflow_ref=='adeepn/hackerskeyboard/.github/workflows/quality.yml@refs/heads/v2' && assertion.job_workflow_ref=='adeepn/hackerskeyboard/.github/workflows/release.yml@refs/heads/v2'"
 gcloud iam service-accounts add-iam-policy-binding "$SA" --project="$PROJECT" \
   --role=roles/iam.workloadIdentityUser \
   --member="principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository_id/985195897"

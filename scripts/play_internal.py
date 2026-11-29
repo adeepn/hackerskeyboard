@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -77,6 +78,14 @@ def lifecycle(call, sha, code):
     return "AWAITING_VISIBILITY"
 
 
+def wait_for_visibility(call, sha, code, sleep=time.sleep):
+    for attempt in range(21):
+        state = lifecycle(call, sha, code)
+        if state not in {"AWAITING_VISIBILITY", "RELEASE_LIFECYCLE_STATE_IN_REVIEW"} or attempt == 20:
+            return state
+        sleep(15)
+
+
 def main():
     sha = os.environ["GITHUB_SHA"]
     evidence = dict(line.split("=", 1) for line in Path("signed/bundle-evidence.txt").read_text().splitlines())
@@ -89,7 +98,7 @@ def main():
     code = int(evidence["version_code"])
     result = deliver(request, current, sha, code, payload)
     if result["status"] != "superseded":
-        result["play_state"] = lifecycle(request, sha, code)
+        result["play_state"] = wait_for_visibility(request, sha, code)
     result.update(commit=sha, ci_run=os.environ["GITHUB_RUN_ID"], track=TRACK,
                   version_code=code, candidate_artifact_id=os.environ["SIGNED_ARTIFACT_ID"],
                   candidate_sha256=digest)

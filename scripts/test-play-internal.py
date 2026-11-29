@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import Mock
 
 from play_gate import REPO, authorized, version
-from play_internal import deliver, lifecycle
+from play_internal import deliver, lifecycle, wait_for_visibility
 
 DATA = b"verified bundle"
 DIGEST = hashlib.sha256(DATA).hexdigest()
@@ -59,6 +59,15 @@ class DeliveryTests(unittest.TestCase):
         call = Mock(return_value={"releases": [reply]})
         self.assertEqual(lifecycle(call, SHA, CODE), reply["releaseLifecycleState"])
         self.assertEqual(lifecycle(call, SHA, CODE + 1), "AWAITING_VISIBILITY")
+
+    def test_visibility_after_commit(self):
+        final = {"releaseName": SHA, "activeArtifacts": [{"versionCode": CODE}],
+                 "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED"}
+        call = Mock(side_effect=[{}, {"releases": [final]}])
+        sleep = Mock()
+        self.assertEqual(wait_for_visibility(call, SHA, CODE, sleep), final["releaseLifecycleState"])
+        sleep.assert_called_once_with(15)
+        self.assertEqual([c.args[0] for c in call.call_args_list], ["GET", "GET"])
 
     def test_collision(self):
         with self.assertRaises(ValueError):
