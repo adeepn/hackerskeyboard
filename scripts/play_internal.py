@@ -12,7 +12,7 @@ from play_gate import current
 
 PACKAGE = "com.baodeep.hackerskeyboard"
 ROOT = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PACKAGE}/edits"
-TRACK = "qa"  # Google Play phone Internal testing track.
+TRACK = "internal"  # Google Play phone Internal testing track.
 UPLOAD = ROOT.replace(".com/", ".com/upload/", 1)
 
 
