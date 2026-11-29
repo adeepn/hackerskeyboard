@@ -96,15 +96,18 @@ def main():
             or not re.fullmatch("[0-9a-f]{40}", sha) or evidence["aab_sha256"] != digest):
         raise ValueError("Signing evidence does not match source and bundle")
     code = int(evidence["version_code"])
-    result = deliver(request, current, sha, code, payload)
-    if result["status"] != "superseded":
-        result["play_state"] = wait_for_visibility(request, sha, code)
-    result.update(commit=sha, ci_run=os.environ["GITHUB_RUN_ID"], track=TRACK,
-                  version_code=code, candidate_artifact_id=os.environ["SIGNED_ARTIFACT_ID"],
+    result = dict(status="unknown", commit=sha, ci_run=os.environ["GITHUB_RUN_ID"],
+                  track=TRACK, version_code=code, candidate_artifact_id=os.environ["SIGNED_ARTIFACT_ID"],
                   candidate_sha256=digest)
-    Path("play-result.json").write_text(json.dumps(result, indent=2) + "\n")
-    if result.get("play_state", "RELEASE_LIFECYCLE_STATE_PUBLISHED") != "RELEASE_LIFECYCLE_STATE_PUBLISHED":
-        raise SystemExit(f"Play release visibility: {result['play_state']}. Retry failed jobs after Play updates.")
+    try:
+        result.update(deliver(request, current, sha, code, payload))
+        if result["status"] == "superseded":
+            return
+        result["play_state"] = wait_for_visibility(request, sha, code)
+        if result["play_state"] != "RELEASE_LIFECYCLE_STATE_PUBLISHED":
+            raise SystemExit(f"Play release visibility: {result['play_state']}. Retry failed jobs after Play updates.")
+    finally:
+        Path("play-result.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
 if __name__ == "__main__":

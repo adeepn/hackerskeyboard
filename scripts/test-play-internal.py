@@ -1,11 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 """Exercise the two release gates and recovery from an ambiguous commit."""
+import json
+import os
+import tempfile
+from pathlib import Path
 import hashlib
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from play_gate import REPO, authorized, version
-from play_internal import deliver, lifecycle, wait_for_visibility
+from play_internal import deliver, lifecycle, wait_for_visibility, main
 
 DATA = b"verified bundle"
 DIGEST = hashlib.sha256(DATA).hexdigest()
@@ -77,6 +81,26 @@ class DeliveryTests(unittest.TestCase):
         result = self.run_calls([{"id": "1"}, {}, {}, self.bundle, {}, {}, {}], (True, False))
         self.assertEqual(result["status"], "superseded")
         self.assertEqual(self.call.call_args.args[0], "DELETE")
+
+    def test_unknown_outcome_evidence_on_api_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            previous = os.getcwd()
+            os.chdir(directory)
+            try:
+                Path("signed").mkdir()
+                Path("signed/app.aab").write_bytes(DATA)
+                Path("signed/bundle-evidence.txt").write_text(
+                    f"application_id=com.baodeep.hackerskeyboard\ncommit={SHA}\n"
+                    f"version_code={CODE}\naab_sha256={DIGEST}\n")
+                with patch.dict(os.environ, GITHUB_SHA=SHA, GITHUB_RUN_ID="123", SIGNED_ARTIFACT_ID="456"), \
+                        patch("play_internal.deliver", side_effect=TimeoutError):
+                    with self.assertRaises(TimeoutError):
+                        main()
+                recorded = json.loads(Path("play-result.json").read_text())
+                self.assertEqual(recorded["status"], "unknown")
+                self.assertEqual(recorded["candidate_sha256"], DIGEST)
+            finally:
+                os.chdir(previous)
 
     def test_commit_timeout_then_readback(self):
         with self.assertRaises(TimeoutError):
