@@ -8,6 +8,8 @@ import hashlib
 import unittest
 from unittest.mock import Mock, patch
 
+import yaml
+
 from play_gate import REPO, authorized, security_green, version
 from play_internal import deliver, lifecycle, wait_for_visibility, main
 
@@ -15,6 +17,20 @@ DATA = b"verified bundle"
 DIGEST = hashlib.sha256(DATA).hexdigest()
 SHA = "a" * 40
 CODE = 2000008
+
+
+class SigningWorkflowTests(unittest.TestCase):
+    def test_signing_secrets_cross_the_reusable_workflow_boundary(self):
+        workflows = Path(__file__).resolve().parents[1] / ".github/workflows"
+        caller = yaml.load((workflows / "quality.yml").read_text(), Loader=yaml.BaseLoader)
+        release = yaml.load((workflows / "release.yml").read_text(), Loader=yaml.BaseLoader)
+        keys = ("V2_RELEASE_KEYSTORE_BASE64", "V2_RELEASE_KEY_ALIAS", "V2_RELEASE_STORE_PASSWORD")
+        job = caller["jobs"]["internal-release"]
+        self.assertEqual(job["uses"], "./.github/workflows/release.yml")
+        self.assertEqual(job["secrets"], {k: "${{ secrets." + k + " }}" for k in keys})
+        self.assertEqual(release["on"]["workflow_call"]["secrets"],
+                         {k: {"required": "true"} for k in keys})
+        self.assertEqual(release["jobs"]["sign-release"]["environment"], "release")
 
 
 class CodeQLGateTests(unittest.TestCase):

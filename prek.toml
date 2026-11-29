@@ -34,7 +34,7 @@ hooks = [
   { id = "notification-contract", name = "Notification intents and receivers", entry = "python3 scripts/verify-notification-contract.py", language = "system", pass_filenames = false, always_run = true },
   { id = "settings-contract-tests", name = "Settings contract tests", entry = "python3 scripts/test-settings-contract.py", language = "system", pass_filenames = false, always_run = true },
   { id = "settings-contract", name = "Settings contract", entry = "python3 scripts/verify-settings-contract.py", language = "system", pass_filenames = false, always_run = true },
-  { id = "play-internal-tests", name = "Internal track delivery tests", entry = "python3 scripts/test-play-internal.py", language = "system", pass_filenames = false, always_run = true },
+  { id = "play-internal-tests", name = "Internal track delivery tests", entry = "python3 scripts/test-play-internal.py", language = "python", additional_dependencies = ["PyYAML==6.0.3"], pass_filenames = false, always_run = true },
   { id = "release-configuration", name = "Release configuration", entry = "python3 scripts/verify-release-configuration.py", language = "system", pass_filenames = false, always_run = true },
   { id = "release-bundle-tests", name = "Release bundle verifier tests", entry = "python3 scripts/test-release-bundle.py", language = "system", pass_filenames = false, always_run = true },
   { id = "bundle-signing-tests", name = "AAB signing workflow tests (JDK 21)", entry = "python3 scripts/test-bundle-signing.py", language = "system", pass_filenames = false, always_run = true, stages = ["manual"] },
