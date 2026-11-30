@@ -235,6 +235,7 @@ jobs:
           --no-daemon
           --stacktrace
           -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+          -Pandroid.testInstrumentationRunnerArguments.expectedAbi=x86_64
           -Pandroid.testInstrumentationRunnerArguments.expectedPageSize=${{ matrix.page-size }}
 
       - name: Upload instrumentation results
