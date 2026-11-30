@@ -2,6 +2,7 @@
 """Check release eligibility against GitHub before using Play credentials."""
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -48,6 +49,17 @@ def version(floor, distance, tracked):
     return code
 
 
+def release_properties(lines, code, tracked):
+    properties = dict(line.split("=", 1) for line in lines if "=" in line)
+    match = re.fullmatch(r"(2\.\d+\.\d+-alpha)(\d+)", properties["appVersionName"])
+    if not match:
+        raise ValueError("Automatic delivery requires an alpha version baseline")
+    alpha = int(match[2]) + code - tracked
+    return [f"appVersionName={match[1]}{alpha:02d}" if line.startswith("appVersionName=")
+            else f"appVersionCode={code}" if line.startswith("appVersionCode=")
+            else line for line in lines]
+
+
 if __name__ == "__main__":
     sha = os.environ["GITHUB_SHA"]
     if not authorized(os.environ["GITHUB_EVENT_NAME"], os.environ["GITHUB_REPOSITORY"],
@@ -72,7 +84,6 @@ if __name__ == "__main__":
         history = subprocess.check_output(["git", "rev-list", "--first-parent", sha], text=True).splitlines()
         distance = history.index(BASE)
         code = version(int(os.environ["PLAY_VERSION_BASE"]), distance, tracked)
-        props.write_text("\n".join(f"appVersionCode={code}" if s.startswith("appVersionCode=")
-                                   else s for s in lines) + "\n")
+        props.write_text("\n".join(release_properties(lines, code, tracked)) + "\n")
     else:
         sys.exit("Unknown release operation")
