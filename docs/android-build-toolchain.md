@@ -97,9 +97,14 @@ S1.09 добавил минимальный JNI instrumented test, а S1.15 ра
 
 ```sh
 scripts/run-api24-connected-tests.sh
-./gradlew :app:pixel2Api37DebugAndroidTest \
-  --no-daemon \
-  -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+./gradlew :app:pixel2Api36_16kDebugAndroidTest --no-daemon --stacktrace \
+  -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
+  -Pandroid.testInstrumentationRunnerArguments.expectedAbi=x86_64 \
+  -Pandroid.testInstrumentationRunnerArguments.expectedPageSize=16384
+./gradlew :app:pixel2Api37DebugAndroidTest --no-daemon --stacktrace \
+  -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
+  -Pandroid.testInstrumentationRunnerArguments.expectedAbi=x86_64 \
+  -Pandroid.testInstrumentationRunnerArguments.expectedPageSize=4096
 ```
 
 `ApplicationSmokeTest` подтверждает, что test target APK установлен, `LatinIME`
@@ -110,7 +115,7 @@ scripts/run-api24-connected-tests.sh
 dictionary. Тем самым исполняются загрузка
 `libjni_pckeyboard.so`, регистрация JNI, `openNative`, lookup и `closeNative`.
 
-Команды требуют Android Emulator, system images API 24/37 и аппаратную
+Команды требуют Android Emulator, system images API 24/36/37 и аппаратную
 виртуализацию. API 24 script создаёт чистый AOSP `x86` AVD, ждёт завершения boot
 и запускает `connectedDebugAndroidTest`. В CI обе границы выполняются отдельной
 matrix job на `ubuntu-latest`; обычная сборка APK остаётся отдельным быстрым gate

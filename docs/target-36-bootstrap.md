@@ -48,9 +48,11 @@
 scripts/run-api24-connected-tests.sh
 ./gradlew :app:pixel2Api36_16kDebugAndroidTest --no-daemon --stacktrace \
   -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
+  -Pandroid.testInstrumentationRunnerArguments.expectedAbi=x86_64 \
   -Pandroid.testInstrumentationRunnerArguments.expectedPageSize=16384
 ./gradlew :app:pixel2Api37DebugAndroidTest --no-daemon --stacktrace \
   -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
+  -Pandroid.testInstrumentationRunnerArguments.expectedAbi=x86_64 \
   -Pandroid.testInstrumentationRunnerArguments.expectedPageSize=4096
 ```
 
