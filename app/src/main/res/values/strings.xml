@@ -678,5 +678,4 @@
     <string name="seek_pref_max">100%</string>
     <string name="notification_channel_name">Hacker\'s keyboard: Rebirth</string>
     <string name="notification_channel_description">Hacker\'s keyboard: Rebirth</string>
-    <string name="notification_action_settings">Settings</string>
 </resources>

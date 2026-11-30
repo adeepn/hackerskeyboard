@@ -517,7 +517,7 @@ public class LatinIME extends InputMethodService implements
                     .setContentText(body)
                     .setContentIntent(contentIntent)
                     .setOngoing(true)
-                    .addAction(R.drawable.icon_hk_notification, getString(R.string.notification_action_settings),
+                    .addAction(R.drawable.icon_hk_notification, getString(R.string.main_setup_settings),
                             configPendingIntent)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT);
 

@@ -131,4 +131,5 @@
     <string name="keyboard_layout" msgid="437433231038683666">"键盘主题"</string>
     <string name="subtype_mode_keyboard" msgid="2242090416595003881">"键盘"</string>
     <string name="subtype_mode_voice" msgid="4394113125441627771">"语音"</string>
+    <string name="main_setup_settings">设置</string>
 </resources>
