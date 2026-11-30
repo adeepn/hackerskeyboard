@@ -24,8 +24,13 @@ class ReleaseVersionTests(unittest.TestCase):
         baseline = ["appVersionCode=2000007", "appVersionName=2.0.0-alpha07", "other=value"]
         self.assertEqual(release_properties(baseline, 2000012, 2000007),
                          ["appVersionCode=2000012", "appVersionName=2.0.0-alpha12", "other=value"])
-        with self.assertRaises(ValueError):
-            release_properties(["appVersionName=2.0.0"], 2000012, 2000007)
+
+    def test_other_release_names_are_preserved(self):
+        for name in ("2.0.0-beta01", "2.0.0-rc01", "2.0.0"):
+            with self.subTest(name=name):
+                lines = ["appVersionCode=2000007", f"appVersionName={name}"]
+                self.assertEqual(release_properties(lines, 2000012, 2000007),
+                                 ["appVersionCode=2000012", f"appVersionName={name}"])
 
 
 class SigningWorkflowTests(unittest.TestCase):

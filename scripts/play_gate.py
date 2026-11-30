@@ -50,14 +50,16 @@ def version(floor, distance, tracked):
 
 
 def release_properties(lines, code, tracked):
-    properties = dict(line.split("=", 1) for line in lines if "=" in line)
-    match = re.fullmatch(r"(2\.\d+\.\d+-alpha)(\d+)", properties["appVersionName"])
-    if not match:
-        raise ValueError("Automatic delivery requires an alpha version baseline")
-    alpha = int(match[2]) + code - tracked
-    return [f"appVersionName={match[1]}{alpha:02d}" if line.startswith("appVersionName=")
-            else f"appVersionCode={code}" if line.startswith("appVersionCode=")
-            else line for line in lines]
+    result = []
+    for line in lines:
+        if line.startswith("appVersionCode="):
+            line = f"appVersionCode={code}"
+        else:
+            alpha = re.fullmatch(r"(appVersionName=2\.\d+\.\d+-alpha)(\d+)", line)
+            if alpha:
+                line = f"{alpha[1]}{int(alpha[2]) + code - tracked:02d}"
+        result.append(line)
+    return result
 
 
 if __name__ == "__main__":
