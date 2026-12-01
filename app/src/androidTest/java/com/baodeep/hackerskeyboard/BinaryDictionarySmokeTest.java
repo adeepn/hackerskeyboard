@@ -16,6 +16,8 @@ import android.system.OsConstants;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import java.io.File;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -25,6 +27,11 @@ public class BinaryDictionarySmokeTest {
     public void bundledDictionaryLookupCrossesJniBoundary() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertEquals(36, context.getApplicationInfo().targetSdkVersion);
+        String expectedAbi = InstrumentationRegistry.getArguments().getString("expectedAbi");
+        if (expectedAbi != null) {
+            assertEquals("The installed keyboard must use the managed device ABI", expectedAbi,
+                    new File(context.getApplicationInfo().nativeLibraryDir).getName());
+        }
         String expectedPageSize = InstrumentationRegistry.getArguments().getString("expectedPageSize");
         if (expectedPageSize != null) {
             assertEquals("Emulator must actually use the requested page size",

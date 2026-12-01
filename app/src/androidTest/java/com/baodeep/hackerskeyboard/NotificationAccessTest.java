@@ -8,6 +8,7 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -24,9 +25,25 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 @RunWith(AndroidJUnit4.class)
 public class NotificationAccessTest {
+    @Test
+    public void settingsActionUsesLocalizedLabel() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertSettingsLabel(context, Locale.GERMAN, "Einstellungen");
+        assertSettingsLabel(context, Locale.SIMPLIFIED_CHINESE, "设置");
+        assertSettingsLabel(context, new Locale("ru"), "Настройки");
+    }
+
+    private static void assertSettingsLabel(Context context, Locale locale, String expected) {
+        Configuration config = new Configuration(context.getResources().getConfiguration());
+        config.setLocale(locale);
+        assertEquals(expected, context.createConfigurationContext(config)
+                .getString(R.string.main_setup_settings));
+    }
+
     @Test
     public void manifestPermissionAndSystemSettingsRoutingAreScopedToOurApp() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();

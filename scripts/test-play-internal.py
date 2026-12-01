@@ -10,13 +10,27 @@ from unittest.mock import Mock, patch
 
 import yaml
 
-from play_gate import REPO, authorized, security_green, version
+from play_gate import REPO, authorized, release_properties, security_green, version
 from play_internal import deliver, lifecycle, wait_for_visibility, main
 
 DATA = b"verified bundle"
 DIGEST = hashlib.sha256(DATA).hexdigest()
 SHA = "a" * 40
 CODE = 2000008
+
+
+class ReleaseVersionTests(unittest.TestCase):
+    def test_alpha_name_advances_with_allocated_code(self):
+        baseline = ["appVersionCode=2000007", "appVersionName=2.0.0-alpha07", "other=value"]
+        self.assertEqual(release_properties(baseline, 2000012, 2000007),
+                         ["appVersionCode=2000012", "appVersionName=2.0.0-alpha12", "other=value"])
+
+    def test_other_release_names_are_preserved(self):
+        for name in ("2.0.0-beta01", "2.0.0-rc01", "2.0.0"):
+            with self.subTest(name=name):
+                lines = ["appVersionCode=2000007", f"appVersionName={name}"]
+                self.assertEqual(release_properties(lines, 2000012, 2000007),
+                                 ["appVersionCode=2000012", f"appVersionName={name}"])
 
 
 class SigningWorkflowTests(unittest.TestCase):
